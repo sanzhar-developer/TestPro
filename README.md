@@ -1,58 +1,97 @@
-TestPro — Система онлайн-тестирования
-Полнофункциональное веб-приложение для создания тестов, проведения тестирования и мгновенного вывода результатов. Проект разделен на клиентскую часть (React + Vite) и серверную часть (Node.js + Express).
+# TestPro: система онлайн-тестирования
 
-Основные возможности
-Панель администратора: Создание, редактирование и удаление тестов и вопросов прямо в интерфейсе.
+Веб-приложение для создания тестов и прохождения их с автоматической проверкой. Клиент на React (Vite), сервер на Node.js (Express) и MongoDB.
 
-Гибкие вопросы: Поддержка одиночного и множественного выбора ответов.
+## Возможности
 
-Массовая загрузка: Возможность загрузки вопросов целыми списками через JSON.
+- Регистрация и вход, JWT-авторизация, две роли: `student` и `admin`.
+- Создание, редактирование и удаление тестов и вопросов.
+- Вопросы с одним или несколькими правильными ответами, у каждого вопроса свои баллы.
+- Публикация теста (активация) через `PATCH /tests/:id/activate`.
+- Прохождение теста: старт попытки, отправка ответов, автоматический подсчёт баллов на сервере.
+- История попыток и страница результата.
+- Профиль пользователя.
 
-Адаптивная верстка: Удобный интерфейс, корректно отображающийся на разных устройствах.
+## Стек
 
-Система авторизации: Разграничение прав доступа для обычных пользователей и администраторов.
+- **Frontend:** React 19, React Router 7, Vite, CSS
+- **Backend:** Node.js, Express 5, Mongoose
+- **База данных:** MongoDB
+- **Безопасность:** bcryptjs (хэширование паролей), jsonwebtoken (JWT), CORS
 
-Стек технологий
-Frontend: React.js, Vite, CSS3 (Flexbox/Grid).
+## Структура
 
-Backend: Node.js, Express.js.
+```
+TestPro/
+├── client/   # React-приложение (страницы, компоненты, стили)
+└── server/   # Express API: routes, models, middlewares, utils
+```
 
-Database: MongoDB (Mongoose).
+## API
 
-API Testing: Postman.
+| Метод | Путь | Что делает |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login` | регистрация и вход |
+| PUT | `/auth/update` | обновление профиля |
+| GET | `/profile` | данные текущего пользователя |
+| POST, GET | `/tests` | создать тест, получить список |
+| GET, PUT, DELETE | `/tests/:id` | получить, изменить, удалить тест |
+| PATCH | `/tests/:id/activate` | опубликовать тест |
+| POST | `/questions` | добавить вопрос |
+| GET | `/questions/:testId` | вопросы теста |
+| PUT, DELETE | `/questions/:id` | изменить, удалить вопрос |
+| POST | `/attempts/start/:testid` | начать попытку |
+| POST | `/attempts/:attemptid/submit` | отправить ответы |
+| GET | `/attempts/my-attempts` | мои попытки |
+| GET | `/attempts/:attemptId` | результат попытки |
 
-Структура проекта
-Plaintext
-my-test-app/
-├── client/   # Фронтенд на React
-├── server/   # Бэкенд на Express
-└── README.md
+Все маршруты, кроме регистрации и входа, требуют заголовок `Authorization: Bearer <token>`.
 
-Инструкция по запуску
-1. Клонирование репозитория
+## Запуск
 
-git clone https://github.com/твой-логин/название-репозитория.git
-cd название-репозитория
+Нужны Node.js и MongoDB (локально или MongoDB Atlas).
 
-2. Запуск сервера (Backend)
+```bash
+git clone https://github.com/sanzhar-developer/TestPro.git
+cd TestPro
+```
 
+### 1. Сервер
+
+Создай `server/.env`:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/testpro
+JWT_SECRET=длинная_случайная_строка
+# необязательно:
+PORT=5000
+CLIENT_URL=http://localhost:5173
+```
+
+```bash
 cd server
 npm install
 npm start
+```
 
-Сервер запустится на порту 5000.
+Сервер запустится на http://localhost:5000.
 
-3. Запуск фронтенда (Frontend)
+### 2. Клиент
 
-cd ../client
+Создай `client/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+```bash
+cd client
 npm install
 npm run dev
+```
 
-Приложение будет доступно по адресу http://localhost:5173.
+Приложение откроется на http://localhost:5173.
 
-Переменные окружения (.env)
-Для корректной работы сервера создайте файл .env в папке server и добавьте:
+## Автор
 
-
-MONGODB_URI=твоя_ссылка_на_базу_данных
-JWT_SECRET=твой_секретный_ключ
+Санжар, [sanzhar-developer](https://github.com/sanzhar-developer)
